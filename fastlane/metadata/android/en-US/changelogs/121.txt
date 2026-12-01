@@ -1,0 +1,2 @@
+* Fixed English translation
+* Various improvements and bug fixes

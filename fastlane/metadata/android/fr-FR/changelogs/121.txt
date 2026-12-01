@@ -1,0 +1,2 @@
+* Correction de la traduction en anglais
+* Diverses améliorations et corrections de bogues

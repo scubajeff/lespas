@@ -1,0 +1,2 @@
+* Correção da tradução para o inglês
+* Várias melhorias e correções de bugs
