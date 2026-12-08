@@ -1792,6 +1792,16 @@ class SyncAdapter @JvmOverloads constructor(private val application: Application
                     // Check network type on every loop, so that user is able to stop sync right in the middle
                     checkConnection()
 
+                    photo.width = cursor.getInt(widthColumn)
+                    photo.height = cursor.getInt(heightColumn)
+                    // Safety check for zero width or height, usually means the file is corrupted or temporary file forgot to delete by the snapshot app
+                    if (photo.width <= 0 || photo.height <= 0) continue
+
+                    size = try { cursor.getLong(sizeColumn) } catch(_: Exception) { 0L }
+                    // Safety check for zero length file, usually means the file is corrupted or temporary file forgot to delete by the snapshot app
+                    if (size <= 0L) continue
+                    photo.caption = size.toString()
+
                     //Log.e(">>>>>>>>", "backupGallery: ${it.folder} ${cursor.getLong(idColumn)} ${cursor.getString(nameColumn)} ${cursor.getLong(dateColumn)} ${cursor.getString(pathColumn)} ${cursor.getInt(widthColumn)} ${cursor.getInt(orientationColumn)}")
                     //Log.e(TAG, "relative path is $relativePath  server file will be ${dcimRoot}/${relativePath}/${fileName}")
                     relativePath = cursor.getString(pathColumn).substringAfter("${it.folder}/").substringBeforeLast('/', "")
@@ -1805,8 +1815,6 @@ class SyncAdapter @JvmOverloads constructor(private val application: Application
 
                     // For Android 9 and below, MediaStore.Files.FileColumns.DISPLAY_NAME won't return file name for files in Download folder
                     photo.name = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && it.folder == "Download") cursor.getString(pathColumn).substringAfterLast('/') else cursor.getString(nameColumn)
-                    size = try { cursor.getLong(sizeColumn) } catch(_: Exception) { 0L }
-                    photo.caption = size.toString()
                     photo.mimeType = cursor.getString(typeColumn)
 
                     reportBackupStatus(photo.name, size, cursor.position, cursor.count)
@@ -1845,8 +1853,6 @@ class SyncAdapter @JvmOverloads constructor(private val application: Application
                         }
                     }
 
-                    photo.width = cursor.getInt(widthColumn)
-                    photo.height = cursor.getInt(heightColumn)
                     photo.orientation = cursor.getInt(orientationColumn)
 
                     // Try to get GPS data
