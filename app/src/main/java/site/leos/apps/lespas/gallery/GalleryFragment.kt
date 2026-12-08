@@ -754,7 +754,7 @@ class GalleryFragment: Fragment() {
                     MediaStore.Files.FileColumns._ID,
                     pathSelection,
                     dateSelection,
-                    MediaStore.Files.FileColumns.DATE_ADDED,
+                    MediaStore.Files.FileColumns.DATE_MODIFIED,
                     MediaStore.Files.FileColumns.MEDIA_TYPE,
                     MediaStore.Files.FileColumns.MIME_TYPE,
                     MediaStore.Files.FileColumns.DISPLAY_NAME,
@@ -765,8 +765,8 @@ class GalleryFragment: Fragment() {
                 )
                 val selection = "${MediaStore.Files.FileColumns.MEDIA_TYPE}=${MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE} OR ${MediaStore.Files.FileColumns.MEDIA_TYPE}=${MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO}"
 
-                // Sort gallery items by DATE_ADDED instead of DATE_TAKEN to address situation like a photo shot a long time ago being added to gallery recently and be placed in the bottom of the gallery list
-                val sortOrder = "${MediaStore.Files.FileColumns.DATE_ADDED} $order"
+                // Sort gallery items by DATE_MODIFIED instead of DATE_TAKEN to address situation like a photo shot a long time ago being added to gallery recently and be placed in the bottom of the gallery list
+                val sortOrder = "${MediaStore.Files.FileColumns.DATE_MODIFIED} $order"
                 val queryBundle = Bundle()
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     projection = projection.plus(arrayOf(MediaStore.Files.FileColumns.VOLUME_NAME, MediaStore.Files.FileColumns.IS_TRASHED, MediaStore.Files.FileColumns.XMP))
@@ -781,7 +781,7 @@ class GalleryFragment: Fragment() {
                         val nameColumn = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DISPLAY_NAME)
                         val pathColumn = cursor.getColumnIndexOrThrow(pathSelection)
                         val dateTakenColumn = cursor.getColumnIndexOrThrow(dateSelection)
-                        val dateAddedColumn = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DATE_ADDED)
+                        val dateModifiedColumn = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DATE_MODIFIED)
                         val typeColumn = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.MIME_TYPE)
                         val sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.SIZE)
                         val widthColumn = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.WIDTH)
@@ -789,7 +789,7 @@ class GalleryFragment: Fragment() {
                         val orientationColumn = cursor.getColumnIndexOrThrow("orientation")    // MediaStore.Files.FileColumns.ORIENTATION, hardcoded here since it's only available in Android Q or above
                         val defaultZone = ZoneId.systemDefault()
                         var mimeType: String
-                        var dateAdded: Long
+                        var dateModified: Long
                         var dateTaken: Long
                         var relativePath: String
 
@@ -828,10 +828,10 @@ class GalleryFragment: Fragment() {
                             // Sometimes dateTaken is not available from system, use DATE_ADDED instead, DATE_ADDED does not has nano adjustment
                             if (date == 0L) date = cursor.getLong(dateAddedColumn) * 1000
 */
-                            dateAdded = cursor.getLong(dateAddedColumn)
+                            dateModified = cursor.getLong(dateModifiedColumn)
                             dateTaken = cursor.getLong(dateTakenColumn)
-                            // Sometimes dateTaken is not available from system, use DATE_ADDED instead, DATE_ADDED does not has nano adjustment
-                            if (dateTaken == 0L) dateTaken = dateAdded * 1000
+                            // Sometimes dateTaken is not available from system, use DATE_MODIFIED instead, DATE_MODIFIED does not has nano adjustment
+                            if (dateTaken == 0L) dateTaken = dateModified * 1000
 
                             // TODO might need to put this type checking routine to background
                             if (pFormat == "webp" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -858,7 +858,7 @@ class GalleryFragment: Fragment() {
                                             name = cursor.getString(nameColumn) ?: "",
                                             // Use system default zone for time display, sorting and grouping by date in Gallery list
                                             dateTaken = LocalDateTime.ofInstant(Instant.ofEpochMilli(dateTaken), defaultZone),          // DATE_TAKEN has nano adjustment
-                                            lastModified = LocalDateTime.ofInstant(Instant.ofEpochSecond(dateAdded), defaultZone),      // DATE_ADDED does not have nano adjustment
+                                            lastModified = LocalDateTime.ofInstant(Instant.ofEpochSecond(dateModified), defaultZone),      // DATE_MODIFIED does not have nano adjustment
                                             width = cursor.getInt(widthColumn),
                                             height = cursor.getInt(heightColumn),
                                             mimeType = mimeType,
@@ -867,7 +867,7 @@ class GalleryFragment: Fragment() {
                                             shareId = if (isMotionPhoto) Photo.MOTION_PHOTO else Photo.DEFAULT_PHOTO_FLAG
                                         ),
                                         remotePath = "",    // Local media
-                                        coverBaseLine = 0,  // Backup is disable by default
+                                        coverBaseLine = 0,  // Backup is disabled by default
                                     ),
                                     if (volumeColumn != -1) cursor.getString(volumeColumn) else "",
                                     relativePath,
