@@ -37,6 +37,8 @@ import android.os.FileObserver
 import android.os.Handler
 import android.os.Looper
 import android.os.Parcelable
+import android.os.ext.SdkExtensions
+import android.provider.CloudMediaProviderContract
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.view.LayoutInflater
@@ -773,6 +775,7 @@ class GalleryFragment: Fragment() {
                     queryBundle.putString(ContentResolver.QUERY_ARG_SQL_SELECTION, selection)
                     queryBundle.putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, sortOrder)
                     queryBundle.putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, MediaStore.MATCH_INCLUDE)
+                    if (SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= 21) projection = projection.plus(MediaStore.Files.FileColumns.SPECIAL_FORMAT)
                 }
 
                 try {
@@ -796,13 +799,15 @@ class GalleryFragment: Fragment() {
                         var volumeColumn = -1
                         var isTrashColumn = -1
                         var xmpColumn = -1
+                        var specialFormatColumn = -1
 
                         var pFormat = ""
 
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                            volumeColumn = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.VOLUME_NAME)
-                            isTrashColumn = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.IS_TRASHED)
-                            xmpColumn = cursor.getColumnIndexOrThrow(MediaStore.Files.FileColumns.XMP)
+                            volumeColumn = cursor.getColumnIndex(MediaStore.Files.FileColumns.VOLUME_NAME)
+                            isTrashColumn = cursor.getColumnIndex(MediaStore.Files.FileColumns.IS_TRASHED)
+                            xmpColumn = cursor.getColumnIndex(MediaStore.Files.FileColumns.XMP)
+                            if (SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= 21) specialFormatColumn = cursor.getColumnIndex(MediaStore.Files.FileColumns.SPECIAL_FORMAT)
                         }
 
                         cursorLoop@ while (cursor.moveToNext()) {
@@ -816,10 +821,14 @@ class GalleryFragment: Fragment() {
                             // Make sure image type is supported
                             pFormat = mimeType.substringAfter("image/", "")
                             if (mimeType.startsWith("image") && pFormat !in Tools.SUPPORTED_PICTURE_FORMATS) continue@cursorLoop
+
                             // MediaStore.Files.FileColumns.XMP only available since API 30
-                            if (xmpColumn != -1) cursor.getBlob(xmpColumn)?.decodeToString()?.let {
+                            //if (xmpColumn != -1) cursor.getBlob(xmpColumn)?.decodeToString()?.let {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) cursor.getBlob(xmpColumn)?.decodeToString()?.let {
                                 if (it.contains(Tools.PANORAMA_SIGNATURE)) mimeType = Tools.PANORAMA_MIMETYPE
-                                if (it.contains(Tools.MOTION_PHOTO_SIGNATURE)) { isMotionPhoto = true }
+                                // MediaStore.Files.FileColumns.SPECIAL_FORMAT only available since API 31 SDK extension 21
+                                if (SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= 21) isMotionPhoto = cursor.getInt(specialFormatColumn) == CloudMediaProviderContract.MediaColumns.STANDARD_MIME_TYPE_EXTENSION_MOTION_PHOTO
+                                else if (it.contains(Tools.MOTION_PHOTO_SIGNATURE)) { isMotionPhoto = true }
                             }
                             if (cursor.getLong(sizeColumn) == 0L) continue@cursorLoop
 
@@ -833,16 +842,22 @@ class GalleryFragment: Fragment() {
                             // Sometimes dateTaken is not available from system, use DATE_MODIFIED instead, DATE_MODIFIED does not has nano adjustment
                             if (dateTaken == 0L) dateTaken = dateModified * 1000
 
-                            // TODO might need to put this type checking routine to background
-                            if (pFormat == "webp" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                                // Set my own image/awebp mimetype for animated WebP
-                                ensureActive()
-                                try { if (ImageDecoder.decodeDrawable(ImageDecoder.createSource(cr, ContentUris.withAppendedId(contentUri, cursor.getString(idColumn).toLong()))) is AnimatedImageDrawable) mimeType = "image/awebp" } catch (_: Exception) {}
-                            }
-                            if (pFormat == "gif" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                                // Set my own image/agif mimetype for animated GIF
-                                ensureActive()
-                                try { if (ImageDecoder.decodeDrawable(ImageDecoder.createSource(cr, ContentUris.withAppendedId(contentUri, cursor.getString(idColumn).toLong()))) is AnimatedImageDrawable) mimeType = "image/agif" } catch (_: Exception) {}
+                            // Set my own image/awebp or image/agif mimetype for animated pictures
+                            if (specialFormatColumn != -1) {
+                                when(cursor.getInt(specialFormatColumn)) {
+                                    CloudMediaProviderContract.MediaColumns.STANDARD_MIME_TYPE_EXTENSION_GIF -> mimeType = "image/agif"
+                                    CloudMediaProviderContract.MediaColumns.STANDARD_MIME_TYPE_EXTENSION_ANIMATED_WEBP -> mimeType = "image/awebp"
+                                }
+                            } else {
+                                // TODO might need to put this type checking routine to background
+                                if (pFormat == "webp" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                                    ensureActive()
+                                    try { if (ImageDecoder.decodeDrawable(ImageDecoder.createSource(cr, ContentUris.withAppendedId(contentUri, cursor.getString(idColumn).toLong()))) is AnimatedImageDrawable) mimeType = "image/awebp" } catch (_: Exception) {}
+                                }
+                                if (pFormat == "gif" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                                    ensureActive()
+                                    try { if (ImageDecoder.decodeDrawable(ImageDecoder.createSource(cr, ContentUris.withAppendedId(contentUri, cursor.getString(idColumn).toLong()))) is AnimatedImageDrawable) mimeType = "image/agif" } catch (_: Exception) {}
+                                }
                             }
 
                             relativePath = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) cursor.getString(pathColumn) else cursor.getString(pathColumn).substringAfter(STORAGE_EMULATED).substringAfter("/").substringBeforeLast('/') + "/"
@@ -1098,7 +1113,7 @@ class GalleryFragment: Fragment() {
 
         // Next in line to show after current item deleted, for GallerySlideFragment only to maintain it's viewpager position
         private var nextInLine = ""
-        fun registerNextInLine(nextInLine: String) { 
+        fun registerNextInLine(nextInLine: String) {
             this.nextInLine = nextInLine
             //Log.e(">>>>>>>>", "registerNextInLine: $nextInLine ${getPhotoById(nextInLine)?.photo?.name}", )
         }
