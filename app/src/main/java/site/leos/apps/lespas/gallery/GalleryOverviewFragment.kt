@@ -113,7 +113,7 @@ class GalleryOverviewFragment : Fragment(), ActionMode.Callback {
         overviewAdapter = OverviewAdapter(
             getString(R.string.camera_roll_name),
             getString(R.string.trash_name),
-            ("${Tools.getDeviceArchiveBase(requireContext())}/").let { getString(R.string.msg_archive_location, "<br><a href=\"${imageLoaderModel.getServerBaseUrl()}/apps/files/?dir=${Uri.encode(it)}\">$it</a>") },
+            ("${Tools.getDeviceArchiveBase(requireContext())}/").let { getString(R.string.msg_archive_location, "<br><a href=\"${imageLoaderModel.getServerBaseUrl()}/apps/files/?dir=${Uri.encode(it)}\">$it</a>") } + "<br><br>" + archiveLegend(),
             spanCount * 2,
             { folder, isEnabled, lastBackup ->
                 if (isEnabled) {
@@ -196,6 +196,12 @@ class GalleryOverviewFragment : Fragment(), ActionMode.Callback {
                 }
             }
         })
+    }
+
+    // Legend for the location indicators shown on media items when Archive is shown, using the same colors as the indicators
+    private fun archiveLegend(): String {
+        fun mark(colorId: Int) = "<font color=\"#%06X\">■</font>".format(ContextCompat.getColor(requireContext(), colorId) and 0xFFFFFF)
+        return "${mark(R.color.color_primary)} ${getString(R.string.tooltips_local_copy)}&nbsp;&nbsp;&nbsp;${mark(R.color.color_secondary)} ${getString(R.string.tooltips_archive_copy)}"
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? = inflater.inflate(R.layout.fragment_gallery_overview, container, false)
