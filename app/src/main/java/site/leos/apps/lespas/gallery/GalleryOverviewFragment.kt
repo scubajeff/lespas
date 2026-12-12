@@ -114,6 +114,7 @@ class GalleryOverviewFragment : Fragment(), ActionMode.Callback {
             getString(R.string.camera_roll_name),
             getString(R.string.trash_name),
             ("${Tools.getDeviceArchiveBase(requireContext())}/").let { getString(R.string.msg_archive_location, "<br><a href=\"${imageLoaderModel.getServerBaseUrl()}/apps/files/?dir=${Uri.encode(it)}\">$it</a>") },
+            archiveLegend(),
             spanCount * 2,
             { folder, isEnabled, lastBackup ->
                 if (isEnabled) {
@@ -196,6 +197,12 @@ class GalleryOverviewFragment : Fragment(), ActionMode.Callback {
                 }
             }
         })
+    }
+
+    // Legend for the location indicators shown on media items when Archive is shown, using the same colors as the indicators
+    private fun archiveLegend(): String {
+        fun mark(colorId: Int) = "<font color=\"#%06X\">■</font>".format(ContextCompat.getColor(requireContext(), colorId) and 0xFFFFFF)
+        return "${mark(R.color.color_primary)} ${getString(R.string.tooltips_local_copy)}&nbsp;&nbsp;&nbsp;${mark(R.color.color_secondary)} ${getString(R.string.tooltips_archive_copy)}"
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? = inflater.inflate(R.layout.fragment_gallery_overview, container, false)
@@ -358,7 +365,9 @@ class GalleryOverviewFragment : Fragment(), ActionMode.Callback {
                             if (attachFootNote) {
                                 // TODO auto remove on Android 11
                                 if (Build.VERSION.SDK_INT > Build.VERSION_CODES.R) galleryModel.autoRemove(requireActivity(), backupSettings)
-                                overviewItems.plus(GalleryFragment.GalleryMedia(GalleryFragment.GalleryMedia.IS_NOT_MEDIA, FOOTNOTE, NCShareViewModel.RemotePhoto(Photo(id = FOOTNOTE, mimeType = "", dateTaken = LocalDateTime.MIN, lastModified = LocalDateTime.MIN), coverBaseLine = BACKUP_NOT_AVAILABLE)))
+                                // Location indicators only appear when Archive is shown, so show their legend only then. Save this state in property 'height', so that the footnote is rebound when it changes
+                                val showLegend = galleryModel.showArchive.value.let { it == GalleryFragment.GalleryViewModel.ARCHIVE_ON || it == GalleryFragment.GalleryViewModel.REFRESHING_ARCHIVE }
+                                overviewItems.plus(GalleryFragment.GalleryMedia(GalleryFragment.GalleryMedia.IS_NOT_MEDIA, FOOTNOTE, NCShareViewModel.RemotePhoto(Photo(id = FOOTNOTE, mimeType = "", height = if (showLegend) 1 else 0, dateTaken = LocalDateTime.MIN, lastModified = LocalDateTime.MIN), coverBaseLine = BACKUP_NOT_AVAILABLE)))
                             } else overviewItems
                         }
                     }.collect { list ->
@@ -576,7 +585,7 @@ class GalleryOverviewFragment : Fragment(), ActionMode.Callback {
     }
 
     class OverviewAdapter(
-        private val cameraRollName: String, private val trashName: String, private val footNote: String,
+        private val cameraRollName: String, private val trashName: String, private val footNote: String, private val archiveLegend: String,
         private val max: Int, private val enableBackupClickListener: (String, Boolean, Int) -> Unit,  private val backupOptionClickListener: (String) -> Unit, private val folderClickListener: (String) -> Unit, private val photoClickListener: (View, String, String, String) -> Unit,
         private val imageLoader: (NCShareViewModel.RemotePhoto, ImageView) -> Unit, private val cancelLoader: (View) -> Unit
     ) : ListAdapter<GalleryFragment.GalleryMedia, RecyclerView.ViewHolder>(OverviewDiffCallback()) {
@@ -720,7 +729,7 @@ class GalleryOverviewFragment : Fragment(), ActionMode.Callback {
 
         inner class FootNoteViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
             private val tvMessage = itemView.findViewById<TextView>(R.id.message).apply { movementMethod = LinkMovementMethod.getInstance() }
-            fun bind() { tvMessage.text = Html.fromHtml(footNote, Html.FROM_HTML_MODE_LEGACY) }
+            fun bind(item: GalleryFragment.GalleryMedia) { tvMessage.text = Html.fromHtml(if (item.media.photo.height == 1) "$footNote<br><br>$archiveLegend" else footNote, Html.FROM_HTML_MODE_LEGACY) }
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
@@ -736,7 +745,7 @@ class GalleryOverviewFragment : Fragment(), ActionMode.Callback {
                 is MediaViewHolder -> holder.bind(currentList[position])
                 is OverflowHolder -> holder.bind(currentList[position], getCount(currentList[position].folder))
                 is HeaderViewHolder -> holder.bind(currentList[position])
-                else -> (holder as FootNoteViewHolder).bind()
+                else -> (holder as FootNoteViewHolder).bind(currentList[position])
             }
         }
 
@@ -746,7 +755,7 @@ class GalleryOverviewFragment : Fragment(), ActionMode.Callback {
                 is MediaViewHolder -> if (payloads[0] == DIFF_PAYLOAD_LOCATION_CHANGED) holder.bindLocationIndicator(currentList[position]) else holder.bind(currentList[position])
                 is OverflowHolder -> if (payloads[0] == DIFF_PAYLOAD_LOCATION_CHANGED) holder.bindLocationIndicator(currentList[position], getCount(currentList[position].folder)) else holder.bind(currentList[position], getCount(currentList[position].folder))
                 is HeaderViewHolder -> if (payloads[0] == DIFF_PAYLOAD_BACKUP_STATE_CHANGED) holder.bindBackupState(currentList[position]) else holder.bind(currentList[position])
-                else -> (holder as FootNoteViewHolder).bind()
+                else -> (holder as FootNoteViewHolder).bind(currentList[position])
             }
         }
 
