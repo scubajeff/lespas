@@ -199,12 +199,6 @@ class GalleryOverviewFragment : Fragment(), ActionMode.Callback {
         })
     }
 
-    // Legend for the location indicators shown on media items when Archive is shown, using the same colors as the indicators
-    private fun archiveLegend(): String {
-        fun mark(colorId: Int) = "<font color=\"#%06X\">■</font>".format(ContextCompat.getColor(requireContext(), colorId) and 0xFFFFFF)
-        return "${mark(R.color.color_primary)} ${getString(R.string.tooltips_local_copy)}&nbsp;&nbsp;&nbsp;${mark(R.color.color_secondary)} ${getString(R.string.tooltips_archive_copy)}"
-    }
-
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? = inflater.inflate(R.layout.fragment_gallery_overview, container, false)
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -583,6 +577,12 @@ class GalleryOverviewFragment : Fragment(), ActionMode.Callback {
         actionMode = null
     }
 
+    // Legend for the location indicators shown on media items when Archive is shown, using the same colors as the indicators
+    private fun archiveLegend(): String {
+        fun mark(colorId: Int) = "<font color=\"#%06X\">■</font>".format(ContextCompat.getColor(requireContext(), colorId) and 0xFFFFFF)
+        return "${mark(R.color.color_primary)} ${getString(R.string.tooltips_local_copy)}&nbsp;&nbsp;&nbsp;${mark(R.color.color_secondary)} ${getString(R.string.tooltips_archive_copy)}"
+    }
+
     private fun getSelectedPhotoIDs(clearSelectionAfterward: Boolean = true): List<String> = mutableListOf<String>().apply {
         selectionTracker.selection.forEach { add(it) }
         if (clearSelectionAfterward) selectionTracker.clearSelection()
@@ -733,7 +733,7 @@ class GalleryOverviewFragment : Fragment(), ActionMode.Callback {
 
         inner class FootNoteViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
             private val tvMessage = itemView.findViewById<TextView>(R.id.message).apply { movementMethod = LinkMovementMethod.getInstance() }
-            fun bind(item: GalleryFragment.GalleryMedia) { tvMessage.text = Html.fromHtml(if (item.media.photo.height == 1) "$footNote<br><br>$archiveLegend" else footNote, Html.FROM_HTML_MODE_LEGACY) }
+            fun bind(item: GalleryFragment.GalleryMedia) { tvMessage.text = Html.fromHtml(if (item.media.photo.height == 1) "$footNote<br>$archiveLegend" else footNote, Html.FROM_HTML_MODE_LEGACY) }
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
