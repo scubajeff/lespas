@@ -1823,7 +1823,7 @@ class SyncAdapter @JvmOverloads constructor(private val application: Application
                     cTimeStamp = cursor.getLong(dateTakenColumn)
                     if (cTimeStamp == 0L) cTimeStamp = mTimeStamp * 1000
 
-                    // Indefinite while loop is for handling 404 and 409 (Caddy seems to prefer) error when folders needed to be created on server before hand
+                    // Indefinite while loop is for handling 404 and 409 (Caddy seems to prefer) error when folders needed to be created on server beforehand
                     while(true) {
                         try {
                             webDav.uploadWithSpecialHeader(photoUri, "${subFolder}/${relativePath}/${photo.name}", photo.mimeType, cr, size, application, Headers.headersOf("X-OC-MTime", mTimeStamp.toString(), "X-OC-CTime", cTimeStamp.toString())).apply {

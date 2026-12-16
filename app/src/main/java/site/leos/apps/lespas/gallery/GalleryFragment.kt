@@ -717,7 +717,8 @@ class GalleryFragment: Fragment() {
 
                                     if (!localMedia.isNullOrEmpty()) {
                                         // Create a map of archive items from this device for matching local medias later
-                                        val searchMap = combinedList.filter { item -> item.volume == model && item.media.photo.lastModified >= localMedia.last().media.photo.lastModified }.associateBy { item -> item.fullPath + item.media.photo.name }
+                                        val earliestTS = localMedia.last().media.photo.lastModified.minusSeconds(10)    // Allow 10 seconds time different between phone and server
+                                        val searchMap = combinedList.filter { item -> item.volume == model && item.media.photo.lastModified >= earliestTS }.associateBy { item -> item.fullPath + item.media.photo.name }
 
                                         localMedia.forEach { localItem ->
                                             searchMap[localItem.fullPath + localItem.media.photo.name]?.let { existed ->
