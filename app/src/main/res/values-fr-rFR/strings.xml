@@ -206,6 +206,10 @@
     <string name="item_nameasc">Nom croissant</string>
     <string name="item_namedesc">Nom décroissant</string>
     <string name="item_wide_list">Afficher le nom</string>
+    <string name="item_filterby">Filtrer par</string>
+    <string name="item_gallery_local_only">Uniquement en local</string>
+    <string name="item_gallery_archived">Archivé</string>
+    <string name="item_gallery_all">Tout</string>
     <string name="action_share">Partager</string>
     <string name="action_rescan">Re-scanner EXIF</string>
     <string name="action_remove">Supprimer</string>

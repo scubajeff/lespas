@@ -223,6 +223,10 @@
     <string name="item_nameasc">Ordine alfabetico</string>
     <string name="item_namedesc">Ordine alfabetico inverso</string>
     <string name="item_wide_list">Mostra nome</string>
+    <string name="item_filterby">Filtra per</string>
+    <string name="item_gallery_local_only">Solo locale</string>
+    <string name="item_gallery_archived">Archiviato</string>
+    <string name="item_gallery_all">Tutto</string>
     <string name="action_share">Condividi</string>
     <string name="action_rescan">Ri-scansione EXIF</string>
     <string name="action_remove">Rimuovi</string>

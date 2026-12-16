@@ -183,6 +183,10 @@
     <string name="item_nameasc">Name aufsteigend</string>
     <string name="item_namedesc">Name absteigend</string>
 
+    <string name="item_filterby">Nach filtern</string>
+    <string name="item_gallery_local_only">Nur lokal</string>
+    <string name="item_gallery_archived">Archiviert</string>
+    <string name="item_gallery_all">Alle</string>
     <string name="action_share">Teilen</string>
     <string name="action_rescan">EXIF erneut scannen</string>
     <string name="action_remove">Löschen</string>

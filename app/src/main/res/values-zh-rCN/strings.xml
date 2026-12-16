@@ -74,6 +74,10 @@
     <string name="artist">作者：</string>
     <string name="item_settings">设置</string>
     <string name="item_rename">相册改名</string>
+    <string name="item_filterby">筛选</string>
+    <string name="item_gallery_local_only">未备份</string>
+    <string name="item_gallery_archived">已备份</string>
+    <string name="item_gallery_all">所有</string>
     <string name="action_share">分享</string>
     <string name="action_rescan">重新扫描EXIF</string>
     <string name="action_remove">删除</string>

@@ -125,6 +125,10 @@
     <string name="item_datedesc">逆の年代順</string>
     <string name="item_nameasc">名前の順に</string>
     <string name="item_namedesc">名前の逆順</string>
+    <string name="item_filterby">絞り込み</string>
+    <string name="item_gallery_local_only">バックアップがない</string>
+    <string name="item_gallery_archived">アーカイブ済み</string>
+    <string name="item_gallery_all">すべて</string>
     <string name="action_share">共有</string>
     <string name="button_text_share">共有</string>
     <string name="action_rescan">EXIFの再スキャン</string>

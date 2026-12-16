@@ -128,6 +128,10 @@
     <string name="item_settings">Настройки</string>
     <string name="item_location_search">Местоположение</string>
     <string name="item_wide_list">Показать название</string>
+    <string name="item_filterby">Фильтровать по</string>
+    <string name="item_gallery_local_only">Только для местных</string>
+    <string name="item_gallery_archived">Архив</string>
+    <string name="item_gallery_all">Все</string>
     <string name="action_share">Поделиться</string>
     <plurals name="selected_count">
         <item quantity="one">%1$d выбрано</item>

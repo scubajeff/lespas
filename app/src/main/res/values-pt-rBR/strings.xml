@@ -209,6 +209,10 @@
     <string name="item_datedesc">Data decrescente</string>
     <string name="item_nameasc">Nome crescente</string>
     <string name="item_namedesc">Name decrescente</string>
+    <string name="item_filterby">Filtrar por</string>
+    <string name="item_gallery_local_only">Apenas local</string>
+    <string name="item_gallery_archived">Arquivado</string>
+    <string name="item_gallery_all">Todos</string>
     <string name="action_share">Compartilhar</string>
     <string name="action_rescan">Re-scan EXIF</string>
     <string name="action_remove">Remover</string>

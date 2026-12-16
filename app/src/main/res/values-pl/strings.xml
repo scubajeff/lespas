@@ -350,6 +350,10 @@
 	<string name="item_nameasc">Nazwa rosnąco</string>
 	<string name="item_namedesc">Nazwa malejąco</string>
 	<string name="item_wide_list">Pokaż nazwę</string>
+    <string name="item_filterby">Filtruj według</string>
+	<string name="item_gallery_local_only">Tylko lokalnie</string>
+	<string name="item_gallery_archived">Archiwum</string>
+	<string name="item_gallery_all">Wszystkie</string>
 	<string name="action_share">Udostępnij</string>
 	<string name="action_rescan">Skanuj ponownie EXIF</string>
 	<string name="action_remove">Usuń</string>
