@@ -517,7 +517,6 @@ class GalleryFragment: Fragment() {
 
     override fun onDestroyView() {
         // Reset some values to default, in case the user re-enter this screen soon after leaving
-        galleryModel.setFilter(FILTER_BY_ALL)
         if (!galleryModel.isArchiveOff()) galleryModel.toggleArchiveShownState()
 
         LocalBroadcastManager.getInstance(requireContext()).unregisterReceiver(removeOriginalBroadcastReceiver)
@@ -991,6 +990,7 @@ class GalleryFragment: Fragment() {
             } else {
                 _showArchive.value = REFRESHING_GALLERY
                 imageModel.stopRefreshingArchive(true)
+                setFilter(FILTER_BY_ALL)
             }
         }
 
