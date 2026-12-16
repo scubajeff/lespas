@@ -1934,7 +1934,7 @@ class SyncAdapter @JvmOverloads constructor(private val application: Application
                                 folder = it.folder,
                                 NCShareViewModel.RemotePhoto(photo = photo.copy(), remotePath = "${archiveBase}/${deviceModel}/${it.folder}/${relativePath}"),
                                 volume = deviceModel,
-                                fullPath = "${it.folder}/${relativePath}/",
+                                fullPath = if (relativePath.isNotBlank()) "${it.folder}/${relativePath}/" else "${it.folder}/",
                                 appName = relativePath.substringAfterLast('/'),
                                 remoteFileId = photo.id,
                             )
