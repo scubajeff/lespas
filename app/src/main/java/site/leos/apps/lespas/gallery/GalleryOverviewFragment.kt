@@ -317,7 +317,7 @@ class GalleryOverviewFragment : Fragment(), ActionMode.Callback {
                             GalleryFragment.FILTER_BY_ARCHIVED -> galleryMedias?.filter { it.atRemote() }
                             else -> galleryMedias
                         }?.let { medias ->
-                            var attachFootNote = false
+                            var attachFootNote = galleryModel.showArchive.value >= 0
 
                             //if (galleryMedias.isEmpty()) parentFragmentManager.popBackStack()
 
