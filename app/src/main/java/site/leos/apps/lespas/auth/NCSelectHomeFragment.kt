@@ -309,7 +309,7 @@ class NCSelectHomeFragment: Fragment() {
                                 getString(R.string.show_archive_perf_key),
                                 //getString(R.string.roll_list_first_perf_key),
                                 getString(R.string.edit_replace_pref_key),
-                                getString(R.string.remove_editor_output_pref_key),
+                                //getString(R.string.remove_editor_output_pref_key),    // Needs explicit manage media permission
                                 //getString(R.string.sync_pref_key),
                                 getString(R.string.wifionly_pref_key),
                                 getString(R.string.chinese_map_pref_key),
