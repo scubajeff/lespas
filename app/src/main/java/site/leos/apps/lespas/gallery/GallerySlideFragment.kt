@@ -365,10 +365,26 @@ class GallerySlideFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 when {
-                    folderArgument == GalleryFragment.TRASH_FOLDER -> galleryModel.trash.collect { setList(it) }                    // Trash view
-                    folderArgument == GalleryFragment.ALL_FOLDER -> galleryModel.medias.collect { setList(it) }                     // All folder view
-                    folderArgument.indexOf('/') == -1 -> galleryModel.mediasInFolder(folderArgument).collect { setList(it) }  // Single main folder view
-                    else -> galleryModel.medias.collect { setList(it?.filter { item -> item.fullPath == folderArgument }) }         // Launched as viewer in a folder
+                    folderArgument == GalleryFragment.TRASH_FOLDER -> galleryModel.trash.collect { setList(it) }                                        // Trash view
+                    folderArgument == GalleryFragment.ALL_FOLDER -> galleryModel.medias.collect { galleryMedias ->                                      // All folder view
+                        setList(
+                            when(galleryModel.currentFilter.value) {
+                                GalleryFragment.FILTER_BY_LOCAL_ONLY -> galleryMedias?.filter { it.isLocal() }
+                                GalleryFragment.FILTER_BY_ARCHIVED -> galleryMedias?.filter { it.atRemote() }
+                                else -> galleryMedias
+                            }
+                        )
+                    }
+                    folderArgument.indexOf('/') == -1 -> galleryModel.mediasInFolder(folderArgument).collect { galleryMedias ->      // Single main folder view
+                        setList(
+                            when(galleryModel.currentFilter.value) {
+                                GalleryFragment.FILTER_BY_LOCAL_ONLY -> galleryMedias?.filter { it.isLocal() }
+                                GalleryFragment.FILTER_BY_ARCHIVED -> galleryMedias?.filter { it.atRemote() }
+                                else -> galleryMedias
+                            }
+                        )
+                    }
+                    else -> galleryModel.medias.collect { setList(it?.filter { item -> item.fullPath == folderArgument }) }                             // Launched as viewer in a folder
                 }
             }
         }

@@ -84,6 +84,7 @@ import com.google.android.material.transition.MaterialElevationScale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import site.leos.apps.lespas.R
@@ -454,8 +455,20 @@ class GalleryFolderViewFragment : Fragment(), ActionMode.Callback {
                             }
                         }
                     }
-                    GalleryFragment.ALL_FOLDER -> galleryModel.medias.collect { it?.let { prepareList(it, savedInstanceState) }}
-                    else -> galleryModel.mediasInFolder(folderArgument).collect { it?.let { prepareList(it, savedInstanceState) }}
+                    GalleryFragment.ALL_FOLDER -> combine(galleryModel.medias, galleryModel.currentFilter) { galleryMedias, filter ->
+                        when(filter) {
+                            GalleryFragment.FILTER_BY_LOCAL_ONLY -> galleryMedias?.filter { it.isLocal() }
+                            GalleryFragment.FILTER_BY_ARCHIVED -> galleryMedias?.filter { it.atRemote() }
+                            else -> galleryMedias
+                        }
+                    }.collect { it?.let { prepareList(it, savedInstanceState) }}
+                    else -> combine(galleryModel.mediasInFolder(folderArgument), galleryModel.currentFilter) { galleryMedias, filter ->
+                        when(filter) {
+                            GalleryFragment.FILTER_BY_LOCAL_ONLY -> galleryMedias?.filter { it.isLocal() }
+                            GalleryFragment.FILTER_BY_ARCHIVED -> galleryMedias?.filter { it.atRemote() }
+                            else -> galleryMedias
+                        }
+                    }.collect { it?.let { prepareList(it, savedInstanceState) }}
                 }
             }
         }

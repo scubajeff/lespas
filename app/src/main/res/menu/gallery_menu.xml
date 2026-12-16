@@ -35,4 +35,27 @@
         app:iconTint="@color/color_on_primary"
         android:title="@string/option_menu_refresh_archive"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/option_menu_filterby"
+        android:title="@string/item_filterby"
+        android:icon="@drawable/ic_baseline_sort_24"
+        app:iconTint="@color/color_on_primary"
+        app:iconTintMode="src_atop"
+        android:visible="false"
+        app:showAsAction="never">
+        <menu>
+            <item
+                android:id="@+id/option_menu_filterby_local_only"
+                android:checkable="true"
+                android:title="@string/item_gallery_local_only" />
+            <item
+                android:id="@+id/option_menu_filterby_archived"
+                android:checkable="true"
+                android:title="@string/item_gallery_archived" />
+            <item
+                android:id="@+id/option_menu_filterby_all"
+                android:checkable="true"
+                android:title="@string/item_gallery_all" />
+        </menu>
+    </item>
 </menu>

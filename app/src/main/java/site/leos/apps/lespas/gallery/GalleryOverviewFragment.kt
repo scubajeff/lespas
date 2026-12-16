@@ -310,8 +310,12 @@ class GalleryOverviewFragment : Fragment(), ActionMode.Callback {
                 launch {
                     val max = spanCount * 2
 
-                    combine(galleryModel.medias, backupSettingModel.getSettings()) { galleryMedias, backupSettings ->
-                        galleryMedias?.let {
+                    combine(galleryModel.medias, backupSettingModel.getSettings(), galleryModel.currentFilter) { galleryMedias, backupSettings, filter ->
+                        when(filter) {
+                            GalleryFragment.FILTER_BY_LOCAL_ONLY -> galleryMedias?.filter { it.isLocal() }
+                            GalleryFragment.FILTER_BY_ARCHIVED -> galleryMedias?.filter { it.atRemote() }
+                            else -> galleryMedias
+                        }?.let { medias ->
                             var attachFootNote = false
 
                             //if (galleryMedias.isEmpty()) parentFragmentManager.popBackStack()
@@ -320,7 +324,7 @@ class GalleryOverviewFragment : Fragment(), ActionMode.Callback {
                             var isEnabled = false
                             var lastBackupDate = BackupSetting.NOT_YET
                             var totalSize: Long
-                            galleryMedias.groupBy { it.folder }.run {
+                            medias.groupBy { it.folder }.run {
                                 forEach { group ->
                                     backupSettings.find { it.folder == group.key }?.let {
                                         isEnabled = it.enabled

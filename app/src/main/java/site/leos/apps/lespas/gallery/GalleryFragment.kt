@@ -54,6 +54,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
 import androidx.core.view.MenuProvider
 import androidx.exifinterface.media.ExifInterface
@@ -123,6 +124,7 @@ class GalleryFragment: Fragment() {
 
     private var archiveMenuItem: MenuItem? = null
     private var pickedMenuItem: MenuItem? = null
+    private var filterMenuItem: MenuItem? = null
 
     private lateinit var shareOutBackPressedCallback: OnBackPressedCallback
 
@@ -407,6 +409,7 @@ class GalleryFragment: Fragment() {
                 menuInflater.inflate(if (galleryModel.isPicker()) R.menu.gallery_picker_menu else R.menu.gallery_menu, menu)
                 archiveMenuItem = menu.findItem(R.id.option_menu_archive)
                 pickedMenuItem = menu.findItem(R.id.option_menu_picked)
+                filterMenuItem = menu.findItem(R.id.option_menu_filterby)
             }
 
             override fun onPrepareMenu(menu: Menu) {
@@ -422,14 +425,17 @@ class GalleryFragment: Fragment() {
                                         GalleryViewModel.REFRESHING_ARCHIVE, GalleryViewModel.REFRESHING_GALLERY -> {
                                             menuItem.setIcon(R.drawable.ic_baseline_archive_refreshing_animated_24)
                                             (menuItem.icon as? AnimatedVectorDrawable)?.start()
+                                            filterMenuItem?.isVisible = false
                                         }
                                         GalleryViewModel.ARCHIVE_ON -> {
                                             menuItem.setIcon(R.drawable.ic_baseline_archive_24)
                                             sp.registerOnSharedPreferenceChangeListener(archiveWorksListener)
+                                            filterMenuItem?.isVisible = true
                                         }
                                         GalleryViewModel.ARCHIVE_OFF -> {
                                             menuItem.setIcon(R.drawable.ic_baseline_archive_off_24)
                                             sp.unregisterOnSharedPreferenceChangeListener(archiveWorksListener)
+                                            filterMenuItem?.isVisible = false
                                         }
                                     }
                                 }
@@ -437,6 +443,12 @@ class GalleryFragment: Fragment() {
                         }
                         // Toggle Picked toolbar icon visibility
                         launch { galleryModel.pickedId.collect { pickedMenuItem?.isVisible = it.isNotEmpty() }}
+
+                        galleryModel.getFilter().run {
+                            menu.findItem(R.id.option_menu_filterby_local_only).isChecked = this == FILTER_BY_LOCAL_ONLY
+                            menu.findItem(R.id.option_menu_filterby_archived).isChecked = this == FILTER_BY_ARCHIVED
+                            menu.findItem(R.id.option_menu_filterby_all).isChecked = this == FILTER_BY_ALL
+                        }
                     }
                 }
             }
@@ -462,6 +474,18 @@ class GalleryFragment: Fragment() {
                     }
                     R.id.option_menu_picked -> {
                         galleryModel.shareOut(listOf(galleryModel.pickedId.value), strip = true, lowResolution = false, removeAfterwards = false, shareType = GalleryViewModel.SHARE_AS_PICK_RESULT)
+                        true
+                    }
+                    R.id.option_menu_filterby_all -> {
+                        updateFilter(FILTER_BY_ALL)
+                        true
+                    }
+                    R.id.option_menu_filterby_archived -> {
+                        updateFilter(FILTER_BY_ARCHIVED)
+                        true
+                    }
+                    R.id.option_menu_filterby_local_only -> {
+                        updateFilter(FILTER_BY_LOCAL_ONLY)
                         true
                     }
                     else -> false
@@ -492,8 +516,13 @@ class GalleryFragment: Fragment() {
     }
 
     override fun onDestroyView() {
+        // Reset some values to default, in case the user re-enter this screen soon after leaving
+        galleryModel.setFilter(FILTER_BY_ALL)
+        if (!galleryModel.isArchiveOff()) galleryModel.toggleArchiveShownState()
+
         LocalBroadcastManager.getInstance(requireContext()).unregisterReceiver(removeOriginalBroadcastReceiver)
         sp.unregisterOnSharedPreferenceChangeListener(archiveWorksListener)
+        (requireActivity() as AppCompatActivity).supportActionBar?.subtitle = null
 
         super.onDestroyView()
     }
@@ -510,6 +539,17 @@ class GalleryFragment: Fragment() {
 
     private fun quit() {
         if (tag == TAG_FROM_LAUNCHER) requireActivity().finish() else parentFragmentManager.popBackStack()
+    }
+
+    private fun updateFilter(by: Int) {
+        galleryModel.setFilter(by)
+
+        // Use actionbar subtitle as current filter hint
+        (requireActivity() as AppCompatActivity).supportActionBar?.subtitle = when(by) {
+            FILTER_BY_ARCHIVED -> getString(R.string.item_gallery_archived)
+            FILTER_BY_LOCAL_ONLY -> getString(R.string.item_gallery_local_only)
+            else -> null
+        }
     }
 
     private fun removeFilesSAF(deletions: List<Uri>) {
@@ -942,7 +982,7 @@ class GalleryFragment: Fragment() {
         fun isPicker() = isPicker
         fun setPickedId(newId: String) { _pickedId.value = newId }
 
-        private fun isArchiveOff(): Boolean = _showArchive.value != ARCHIVE_ON
+        fun isArchiveOff(): Boolean = _showArchive.value != ARCHIVE_ON
         fun toggleArchiveShownState(forcedRefresh: Boolean = false) {
             if (forcedRefresh) _showArchive.value = ARCHIVE_OFF
             if (_showArchive.value == ARCHIVE_OFF || _showArchive.value == REFRESHING_GALLERY) {
@@ -1155,6 +1195,11 @@ class GalleryFragment: Fragment() {
         fun setShowAllAtStartup(showAllAtStartup: Boolean) { this.showAllAtStartup = showAllAtStartup}
         fun isShowAllAtStartup(): Boolean = this.showAllAtStartup
 
+        private val _currentFilter = MutableStateFlow(FILTER_BY_ALL)
+        val currentFilter: StateFlow<Int> = _currentFilter
+        fun getFilter(): Int = _currentFilter.value
+        fun setFilter(by: Int) { viewModelScope.launch { _currentFilter.emit(by) }}
+
         companion object {
             const val ARCHIVE_OFF = -1
             const val ARCHIVE_ON = 1
@@ -1195,6 +1240,11 @@ class GalleryFragment: Fragment() {
 
     companion object {
         private const val AUTO_REMOVE_OLD_MEDIA_FILES = 6667
+
+        const val FILTER_BY_ALL = -1
+        const val FILTER_BY_ARCHIVED = GalleryMedia.IS_REMOTE
+        const val FILTER_BY_LOCAL_ONLY = GalleryMedia.IS_LOCAL
+
         const val STORAGE_EMULATED = "/storage/emulated/"
         const val FROM_DEVICE_GALLERY = "0"     // Nextcloud server's folder id can't be 0
         const val FROM_ARCHIVE = ""             // Nextcloud server's folder id can't be empty
