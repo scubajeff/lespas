@@ -367,10 +367,10 @@ class SyncAdapter @JvmOverloads constructor(private val application: Application
 */
 
                 Action.ACTION_DELETE_FILE_IN_ARCHIVE -> {
-                    // Property folderName holds the file's path in the local device
+                    // Property folderName holds the file's path starts from the device name fragment of the archive folder name
                     // Property fileName holds the file's name
                     "${action.folderName}${action.fileName}".let { filePath ->
-                        if (webDav.delete("${userBase}${archiveBase}/${Tools.getDeviceModel()}/$filePath")) snapshotDeletion.add(filePath)
+                        if (webDav.delete("${userBase}${archiveBase}/$filePath")) snapshotDeletion.add(filePath.substringAfter('/'))
                     }
                 }
 
