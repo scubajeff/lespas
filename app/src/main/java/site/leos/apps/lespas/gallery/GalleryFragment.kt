@@ -38,7 +38,6 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Parcelable
 import android.os.ext.SdkExtensions
-import android.provider.CloudMediaProviderContract
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.view.LayoutInflater
@@ -855,54 +854,53 @@ class GalleryFragment: Fragment() {
                             ensureActive()
                             //if ((strict) && (cursor.getString(cursor.getColumnIndexOrThrow(pathSelection)) ?: folder).substringAfter(folder).contains('/')) continue
 
-                            // Insert media
-                            mimeType = cursor.getString(typeColumn)
-                            // Make sure image type is supported
-                            pFormat = mimeType.substringAfter("image/", "")
-                            if (mimeType.startsWith("image") && pFormat !in Tools.SUPPORTED_PICTURE_FORMATS) continue@cursorLoop
-
                             width = cursor.getInt(widthColumn)
                             height = cursor.getInt(heightColumn)
                             if (width == 0 || height == 0) continue@cursorLoop
                             if (cursor.getLong(sizeColumn) == 0L) continue@cursorLoop
 
-                            // MediaStore.Files.FileColumns.XMP only available since API 30
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) cursor.getBlob(xmpColumn)?.decodeToString()?.let { xmpBlob ->
-                                (width.toFloat() / height).let { ratio ->
-                                    if ((ratio !in 0.5..<2.0) && xmpBlob.contains(Tools.PANORAMA_SIGNATURE)) mimeType = Tools.PANORAMA_MIMETYPE
+                            // Insert media
+                            mimeType = cursor.getString(typeColumn)
+                            // Make sure image type is supported
+                            pFormat = mimeType.substringAfter("image/", "")
+                            if (pFormat.isNotEmpty()) {
+                                if (pFormat !in Tools.SUPPORTED_PICTURE_FORMATS) continue@cursorLoop
+
+                                // MediaStore.Files.FileColumns.XMP only available since API 30
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                                    (width.toFloat() / height).let { ratio ->
+                                        // If width/heigh ration is above 2, could be a panorama picture
+                                        if ((ratio !in 0.5..<2.0) && cursor.getBlob(xmpColumn)?.decodeToString()?.contains(Tools.PANORAMA_SIGNATURE) == true) mimeType = Tools.PANORAMA_MIMETYPE
+                                    }
+                                    // MediaStore.Files.FileColumns.SPECIAL_FORMAT only available since API 31 SDK extension 21
+                                    //if (SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= 21) isMotionPhoto = cursor.getInt(specialFormatColumn) == MediaStore.Files.FileColumns.SPECIAL_FORMAT_MOTION_PHOTO
+                                    if (specialFormatColumn == -1 && cursor.getBlob(xmpColumn)?.decodeToString()?.contains(Tools.MOTION_PHOTO_SIGNATURE) == true) { isMotionPhoto = true }
                                 }
-                                // MediaStore.Files.FileColumns.SPECIAL_FORMAT only available since API 31 SDK extension 21
-                                if (SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= 21) isMotionPhoto = cursor.getInt(specialFormatColumn) == MediaStore.Files.FileColumns.SPECIAL_FORMAT_MOTION_PHOTO
-                                else if (xmpBlob.contains(Tools.MOTION_PHOTO_SIGNATURE)) { isMotionPhoto = true }
+
+                                // Set my own image/awebp or image/agif mimetype for animated pictures
+                                if (specialFormatColumn != -1) {
+                                    when(cursor.getInt(specialFormatColumn)) {
+                                        MediaStore.Files.FileColumns.SPECIAL_FORMAT_GIF -> mimeType = "image/agif"
+                                        MediaStore.Files.FileColumns.SPECIAL_FORMAT_ANIMATED_WEBP -> mimeType = "image/awebp"
+                                        MediaStore.Files.FileColumns.SPECIAL_FORMAT_MOTION_PHOTO -> isMotionPhoto = true
+                                    }
+                                } else {
+                                    // TODO might need to put this type checking routine to background
+                                    if (pFormat == "webp" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                                        ensureActive()
+                                        try { if (ImageDecoder.decodeDrawable(ImageDecoder.createSource(cr, ContentUris.withAppendedId(contentUri, cursor.getString(idColumn).toLong()))) is AnimatedImageDrawable) mimeType = "image/awebp" } catch (_: Exception) {}
+                                    }
+                                    if (pFormat == "gif" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                                        ensureActive()
+                                        try { if (ImageDecoder.decodeDrawable(ImageDecoder.createSource(cr, ContentUris.withAppendedId(contentUri, cursor.getString(idColumn).toLong()))) is AnimatedImageDrawable) mimeType = "image/agif" } catch (_: Exception) {}
+                                    }
+                                }
                             }
 
-/*
-                            date = cursor.getLong(dateColumn)
-                            // Sometimes dateTaken is not available from system, use DATE_ADDED instead, DATE_ADDED does not has nano adjustment
-                            if (date == 0L) date = cursor.getLong(dateAddedColumn) * 1000
-*/
                             dateModified = cursor.getLong(dateModifiedColumn)
                             dateTaken = cursor.getLong(dateTakenColumn)
                             // Sometimes dateTaken is not available from system, use DATE_MODIFIED instead, DATE_MODIFIED does not has nano adjustment
                             if (dateTaken == 0L) dateTaken = dateModified * 1000
-
-                            // Set my own image/awebp or image/agif mimetype for animated pictures
-                            if (specialFormatColumn != -1) {
-                                when(cursor.getInt(specialFormatColumn)) {
-                                    CloudMediaProviderContract.MediaColumns.STANDARD_MIME_TYPE_EXTENSION_GIF -> mimeType = "image/agif"
-                                    CloudMediaProviderContract.MediaColumns.STANDARD_MIME_TYPE_EXTENSION_ANIMATED_WEBP -> mimeType = "image/awebp"
-                                }
-                            } else {
-                                // TODO might need to put this type checking routine to background
-                                if (pFormat == "webp" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                                    ensureActive()
-                                    try { if (ImageDecoder.decodeDrawable(ImageDecoder.createSource(cr, ContentUris.withAppendedId(contentUri, cursor.getString(idColumn).toLong()))) is AnimatedImageDrawable) mimeType = "image/awebp" } catch (_: Exception) {}
-                                }
-                                if (pFormat == "gif" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                                    ensureActive()
-                                    try { if (ImageDecoder.decodeDrawable(ImageDecoder.createSource(cr, ContentUris.withAppendedId(contentUri, cursor.getString(idColumn).toLong()))) is AnimatedImageDrawable) mimeType = "image/agif" } catch (_: Exception) {}
-                                }
-                            }
 
                             relativePath = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) cursor.getString(pathColumn) else cursor.getString(pathColumn).substringAfter(STORAGE_EMULATED).substringAfter("/").substringBeforeLast('/') + "/"
 
