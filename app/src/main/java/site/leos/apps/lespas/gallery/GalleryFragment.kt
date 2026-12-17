@@ -445,9 +445,9 @@ class GalleryFragment: Fragment() {
                         launch { galleryModel.pickedId.collect { pickedMenuItem?.isVisible = it.isNotEmpty() }}
 
                         galleryModel.getFilter().run {
-                            menu.findItem(R.id.option_menu_filterby_local_only).isChecked = this == FILTER_BY_LOCAL_ONLY
-                            menu.findItem(R.id.option_menu_filterby_archived).isChecked = this == FILTER_BY_ARCHIVED
-                            menu.findItem(R.id.option_menu_filterby_all).isChecked = this == FILTER_BY_ALL
+                            menu.findItem(R.id.option_menu_filterby_local_only)?.isChecked = this == FILTER_BY_LOCAL_ONLY
+                            menu.findItem(R.id.option_menu_filterby_archived)?.isChecked = this == FILTER_BY_ARCHIVED
+                            menu.findItem(R.id.option_menu_filterby_all)?.isChecked = this == FILTER_BY_ALL
                         }
                     }
                 }
@@ -783,7 +783,7 @@ class GalleryFragment: Fragment() {
             this.isPicker = isPicker
             defaultSortOrder = order
             loadJob = viewModelScope.launch(Dispatchers.IO) {
-                // Delay for 500ms when reload, because content observer will receive multiple notifications of change for a single file operation, like for example, creating a new file will result in 3 change notifications, including 1 NOTIFY_INSERT and 2 NOTIFY_UPDATE
+                // Delay reload for 300ms, because content observer will receive multiple notifications of change for a single file operation, like for example, creating a new file will result in 3 change notifications, including 1 NOTIFY_INSERT and 2 NOTIFY_UPDATE
                 if (delayStart) delay(300.milliseconds)
                 ensureActive()
 
@@ -835,6 +835,8 @@ class GalleryFragment: Fragment() {
                         var dateModified: Long
                         var dateTaken: Long
                         var relativePath: String
+                        var width: Int
+                        var height: Int
 
                         var volumeColumn = -1
                         var isTrashColumn = -1
@@ -862,15 +864,20 @@ class GalleryFragment: Fragment() {
                             pFormat = mimeType.substringAfter("image/", "")
                             if (mimeType.startsWith("image") && pFormat !in Tools.SUPPORTED_PICTURE_FORMATS) continue@cursorLoop
 
-                            // MediaStore.Files.FileColumns.XMP only available since API 30
-                            //if (xmpColumn != -1) cursor.getBlob(xmpColumn)?.decodeToString()?.let {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) cursor.getBlob(xmpColumn)?.decodeToString()?.let {
-                                if (it.contains(Tools.PANORAMA_SIGNATURE)) mimeType = Tools.PANORAMA_MIMETYPE
-                                // MediaStore.Files.FileColumns.SPECIAL_FORMAT only available since API 31 SDK extension 21
-                                if (SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= 21) isMotionPhoto = cursor.getInt(specialFormatColumn) == CloudMediaProviderContract.MediaColumns.STANDARD_MIME_TYPE_EXTENSION_MOTION_PHOTO
-                                else if (it.contains(Tools.MOTION_PHOTO_SIGNATURE)) { isMotionPhoto = true }
-                            }
+                            width = cursor.getInt(widthColumn)
+                            height = cursor.getInt(heightColumn)
+                            if (width == 0 || height == 0) continue@cursorLoop
                             if (cursor.getLong(sizeColumn) == 0L) continue@cursorLoop
+
+                            // MediaStore.Files.FileColumns.XMP only available since API 30
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) cursor.getBlob(xmpColumn)?.decodeToString()?.let { xmpBlob ->
+                                (width.toFloat() / height).let { ratio ->
+                                    if ((ratio !in 0.5..<2.0) && xmpBlob.contains(Tools.PANORAMA_SIGNATURE)) mimeType = Tools.PANORAMA_MIMETYPE
+                                }
+                                // MediaStore.Files.FileColumns.SPECIAL_FORMAT only available since API 31 SDK extension 21
+                                if (SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= 21) isMotionPhoto = cursor.getInt(specialFormatColumn) == MediaStore.Files.FileColumns.SPECIAL_FORMAT_MOTION_PHOTO
+                                else if (xmpBlob.contains(Tools.MOTION_PHOTO_SIGNATURE)) { isMotionPhoto = true }
+                            }
 
 /*
                             date = cursor.getLong(dateColumn)
@@ -914,8 +921,8 @@ class GalleryFragment: Fragment() {
                                             // Use system default zone for time display, sorting and grouping by date in Gallery list
                                             dateTaken = LocalDateTime.ofInstant(Instant.ofEpochMilli(dateTaken), defaultZone),          // DATE_TAKEN has nano adjustment
                                             lastModified = LocalDateTime.ofInstant(Instant.ofEpochSecond(dateModified), defaultZone),      // DATE_MODIFIED does not have nano adjustment
-                                            width = cursor.getInt(widthColumn),
-                                            height = cursor.getInt(heightColumn),
+                                            width = width,
+                                            height = height,
                                             mimeType = mimeType,
                                             caption = cursor.getString(sizeColumn),               // Saving photo size value in caption property as String to avoid integer overflow
                                             orientation = cursor.getInt(orientationColumn),       // Saving photo orientation value in orientation property, keep original orientation, other fragments will handle the rotation, TODO video length?
