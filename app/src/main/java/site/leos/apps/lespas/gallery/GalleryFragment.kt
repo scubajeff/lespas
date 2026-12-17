@@ -516,9 +516,6 @@ class GalleryFragment: Fragment() {
     }
 
     override fun onDestroyView() {
-        // Reset some values to default, in case the user re-enter this screen soon after leaving
-        if (!galleryModel.isArchiveOff()) galleryModel.toggleArchiveShownState()
-
         LocalBroadcastManager.getInstance(requireContext()).unregisterReceiver(removeOriginalBroadcastReceiver)
         sp.unregisterOnSharedPreferenceChangeListener(archiveWorksListener)
         (requireActivity() as AppCompatActivity).supportActionBar?.subtitle = null
