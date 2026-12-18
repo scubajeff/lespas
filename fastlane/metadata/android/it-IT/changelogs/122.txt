@@ -1,0 +1,6 @@
+* Aggiunti i filtri “Solo locale” e “Archiviato” alla Galleria quando viene visualizzato l'archivio del server
+* Ordinamento dei file multimediali della Galleria in base al timestamp LAST_MODIFIED anziché a DATE_ADDED
+* Risolto il problema che impediva di eliminare i file multimediali archiviati di cui era stato eseguito il backup da un altro dispositivo
+* Risolto il problema per cui i file multimediali venivano visualizzati come copie separate “locali” e “archiviate” quando si trovavano nella cartella di primo livello
+* Aggiunta una legenda dell'indicatore di posizione nella nota a piè di pagina
+* Vari miglioramenti e correzioni di bug

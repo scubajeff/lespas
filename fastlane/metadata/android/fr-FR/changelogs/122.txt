@@ -1,0 +1,6 @@
+* Ajout des filtres « Local uniquement » et « Archivé » à la Galerie lorsque l'archive du serveur est affichée
+* Tri des fichiers multimédias de la Galerie selon l'horodatage LAST_MODIFIED au lieu de DATE_ADDED
+* Correction d'un problème empêchant la suppression d'un fichier multimédia archivé provenant d'un autre appareil
+* Correction d'un problème où un fichier multimédia s'affichait en deux exemplaires distincts (local et archivé) alors qu'il se trouvait dans le dossier racine
+* Ajout d'une légende pour l'indicateur d'emplacement dans la note de bas de page
+* Diverses améliorations et corrections de bogues

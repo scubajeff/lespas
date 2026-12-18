@@ -1,0 +1,6 @@
+* Se han añadido los filtros «Solo local» y «Archivado» a la Galería cuando se muestra el archivo del servidor
+* Se ordenan los archivos multimedia de la Galería por la marca de tiempo LAST_MODIFIED en lugar de por DATE_ADDED
+* Se ha corregido el error que impedía eliminar un archivo multimedia archivado del que se había realizado una copia de seguridad desde otro dispositivo
+* Se ha corregido el error por el que un archivo multimedia aparecía como copias locales y archivadas separadas cuando se encontraba en la carpeta de nivel superior
+* Se ha añadido una leyenda del indicador de ubicación en la nota al pie
+* Varias mejoras y correcciones de errores

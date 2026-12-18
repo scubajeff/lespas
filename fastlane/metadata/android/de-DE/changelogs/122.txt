@@ -1,0 +1,6 @@
+* In der Galerie wurden die Filter „Nur lokal“ und „Archiviert“ hinzugefügt, wenn das Serverarchiv angezeigt wird
+* Mediendateien in der Galerie werden nun nach dem Zeitstempel „LAST_MODIFIED“ statt nach „DATE_ADDED“ sortiert
+* Es wurde ein Fehler behoben, durch den archivierte Mediendateien, die von einem anderen Gerät gesichert wurden, nicht gelöscht werden konnten
+* Es wurde ein Fehler behoben, durch den Mediendateien als separate lokale und archivierte Kopien angezeigt wurden, wenn sie sich im obersten Ordner befanden
+* In der Fußnote wurde eine Legende zur Speicherortanzeige hinzugefügt
+* Verschiedene Verbesserungen und Fehlerbehebungen

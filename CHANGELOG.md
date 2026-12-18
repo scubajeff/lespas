@@ -1,3 +1,11 @@
+## Version 2.12.0
+* Added 'Local Only' and 'Archived' filters to Gallery when server archive is shown
+* Sort Gallery media files by LAST_MODIFIED timestamp instead of DATE_ADDED
+* Fixed inability to delete archived media file which backed up from other device
+* Fixed media file shown as separate local and archived copies when it's located in the top-level folder
+* Added a legend of the location indicator in the footnote
+* Various improvements and bug fixes
+
 ## Version 2.11.8
 * Fixed English translation
 * Various improvements and bug fixes

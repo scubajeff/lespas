@@ -1,0 +1,6 @@
+* Adicionados os filtros “Somente local” e “Arquivado” à Galeria quando o arquivo do servidor é exibido
+* Classificação dos arquivos de mídia da Galeria por data e hora da ÚLTIMA MODIFICAÇÃO, em vez da DATA DE ADIÇÃO
+* Corrigida a impossibilidade de excluir arquivos de mídia arquivados que foram copiados de outro dispositivo
+* Corrigida a exibição de arquivos de mídia como cópias locais e arquivadas separadas quando localizados na pasta de nível superior
+* Adicionada uma legenda do indicador de localização na nota de rodapé
+* Várias melhorias e correções de bugs

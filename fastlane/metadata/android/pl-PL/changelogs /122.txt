@@ -1,0 +1,6 @@
+* Dodano filtry „Tylko lokalne” i „Zarchiwizowane” do galerii podczas wyświetlania archiwum serwera
+* Pliki multimedialne w galerii są teraz sortowane według znacznika czasu LAST_MODIFIED zamiast DATE_ADDED
+* Naprawiono błąd uniemożliwiający usunięcie zarchiwizowanego pliku multimedialnego, którego kopia zapasowa pochodziła z innego urządzenia
+* Naprawiono błąd, w wyniku którego plik multimedialny był wyświetlany jako oddzielne kopie lokalne i zarchiwizowane, gdy znajdował się w folderze najwyższego poziomu
+* Dodano objaśnienie wskaźnika lokalizacji w stopce
+* Różne ulepszenia i poprawki błędów

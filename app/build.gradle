@@ -27,8 +27,8 @@ android {
     defaultConfig {
         minSdk 26
         targetSdk 36
-        versionCode 121
-        versionName '2.11.8'
+        versionCode 122
+        versionName '2.12.0'
         multiDexEnabled true
 
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
