@@ -15,7 +15,7 @@ Zarządzanie, synchronizacja i archiwizacja
 * Obsługa pamięci zewnętrznej (External Storage) w Nextcloud
 * Piękny motyw graficzny inspirowany twórczością Wesa Andersona
 
-Udostępnianie
+Udostępnienie
 * Udostępnianie albumów oraz pokazów slajdów innym użytkownikom, grupom i kręgom (Circles) Nextcloud
 * Unikalna funkcja „Wspólnego albumu” (Joint Album), który Ty i inni użytkownicy Nextcloud możecie wspólnie edytować
 * Eksportowanie pliku GPX z albumu, aby dzielić się swoimi przygodami z innymi

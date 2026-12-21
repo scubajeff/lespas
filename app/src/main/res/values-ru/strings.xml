@@ -13,9 +13,7 @@
   ~   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
   ~   See the License for the specific language governing permissions and
   ~   limitations under the License.
-  -->
-
-<resources>
+  --><resources>
     <string name="button_text_taken_date">Дата</string>
     <string name="app_name">Les Pas</string>
     <string name="msg_login_first">Сначала войдите на свой сервер.</string>
@@ -358,4 +356,50 @@
     <string name="title_tv_shared_with_me">Полученные акции</string>
     <string name="tv_slider_exit_toast">Нажмите кнопку «Назад» еще раз, чтобы выйти.</string>
     <string name="material_theme_title">Включить материальную тему</string>
+    <string name="storage_statistic_pref_key" translatable="false"></string>
+    <string name="nc_userdata_server_port" translatable="false"></string>
+    <string name="nc_userdata_secret" translatable="false"></string>
+    <string name="gallery_as_album_perf_key" translatable="false"></string>
+    <string name="auto_theme_perf_key" translatable="false"></string>
+    <string name="blog_category_pref_key" translatable="false"></string>
+    <string name="nearby_convergence_pref_key" translatable="false"></string>
+    <string name="chinese_map_pref_key" translatable="false"></string>
+    <string name="nc_userdata_server_protocol" translatable="false"></string>
+    <string name="sync_status_pref_key" translatable="false"></string>
+    <string name="default_sort_order_pref_key" translatable="false"></string>
+    <string name="auto_rotate_perf_key" translatable="false"></string>
+    <string name="material_theme_pref_key" translatable="false"></string>
+    <string name="theme_auto_values" translatable="false"></string>
+    <string name="theme_light_values" translatable="false"></string>
+    <string name="backup_status_pref_key" translatable="false"></string>
+    <string name="auto_replay_perf_key" translatable="false"></string>
+    <string name="sync_status_local_action_pref_key" translatable="false"></string>
+    <string name="true_black_pref_key" translatable="false"></string>
+    <string name="gpx_suffix" translatable="false"></string>
+    <string name="dav_files_endpoint" translatable="false"></string>
+    <string name="nextcloud_credential_scheme" translatable="false"></string>
+    <string name="nc_userdata_selfsigned" translatable="false"></string>
+    <string name="remove_meta_data_before_sharing_pref_key" translatable="false"></string>
+    <string name="nc_userdata_loginname" translatable="false"></string>
+    <string name="theme_dark_values" translatable="false"></string>
+    <string name="clear_cache_pref_key" translatable="false"></string>
+    <string name="show_all_at_startup_perf_key" translatable="false"></string>
+    <string name="sync_deletion_perf_key" translatable="false"></string>
+    <string name="account_type_nc" translatable="false"></string>
+    <string name="nc_userdata_username" translatable="false"></string>
+    <string name="nc_userdata_certificate" translatable="false"></string>
+    <string name="cache_size_pref_key" translatable="false"></string>
+    <string name="nc_userdata_server_host" translatable="false"></string>
+    <string name="transfer_pref_key" translatable="false"></string>
+    <string name="nc_userdata_server" translatable="false"></string>
+    <string name="blog_name_pref_key" translatable="false"></string>
+    <string name="default_mute_perf_key" translatable="false"></string>
+    <string name="wifionly_pref_key" translatable="false"></string>
+    <string name="relogin_pref_key" translatable="false"></string>
+    <string name="remove_editor_output_pref_key" translatable="false"></string>
+    <string name="show_archive_perf_key" translatable="false"></string>
+    <string name="use_low_resolution_to_share_pref_key" translatable="false"></string>
+    <string name="local_base" translatable="false"></string>
+    <string name="logout_pref_key" translatable="false"></string>
+    <string name="edit_replace_pref_key" translatable="false"></string>
 </resources>
