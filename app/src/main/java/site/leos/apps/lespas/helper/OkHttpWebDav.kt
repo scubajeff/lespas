@@ -292,10 +292,9 @@ class OkHttpWebDav(userId: String, secret: String, serverAddress: String, selfSi
                         }
                     }
                 }
-                // Catch all XML parsing exceptions here, note that returned result in these situations would be partial
-                catch (e: XmlPullParserException) { e.printStackTrace() }
-                catch (e: IllegalArgumentException) { e.printStackTrace() }
-                catch (e: IOException) { e.printStackTrace() }
+                // Callers treat anything missing from the list as deleted on server, so never return a partial result. IOException makes sync retry later
+                catch (e: XmlPullParserException) { throw IOException("Incomplete PROPFIND response", e) }
+                catch (e: IllegalArgumentException) { throw IOException("Incomplete PROPFIND response", e) }
             } else { throw OkHttpWebDavException(response) }
 
             return result
