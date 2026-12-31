@@ -21,6 +21,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.text.TextUtils
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -37,8 +38,8 @@ import site.leos.apps.lespas.helper.LesPasDialogFragment
 import site.leos.apps.lespas.helper.Tools.parcelableArray
 import site.leos.apps.lespas.photo.Photo
 import java.io.File
-import java.time.OffsetDateTime
 import java.util.Locale
+import java.util.TimeZone
 
 class GPXExportDialogFragment: LesPasDialogFragment(R.layout.fragment_gpx_export_dialog) {
     private lateinit var filenameLayout: TextInputLayout
@@ -100,15 +101,15 @@ class GPXExportDialogFragment: LesPasDialogFragment(R.layout.fragment_gpx_export
                 it.write(
                     String.format(GPX_XML.trimIndent(),
                         String.format(GPX_TRACK.trimIndent(),
-                            requireArguments().getString(ALBUM_NAME),
+                            TextUtils.htmlEncode(requireArguments().getString(ALBUM_NAME)!!),
                             run {
-                                val defaultOffset = OffsetDateTime.now().offset
                                 var trackPoints = ""
                                 requireArguments().parcelableArray<Photo>(PHOTOS)?.filter { photo -> photo.latitude != Photo.NO_GPS_DATA }?.forEach { photo ->
                                     trackPoints += String.format(Locale.ROOT, GPX_TRACK_POINT,
                                         photo.longitude, photo.latitude,
                                         if (photo.altitude != Photo.NO_GPS_DATA) String.format(Locale.ROOT, GPX_TRACK_POINT_ELEVATION, photo.altitude) else "",
-                                        photo.dateTaken.toInstant(defaultOffset).toString()
+                                        // Taken date is in local time of the place where the photo was taken, reverse what GPX import does
+                                        photo.dateTaken.atZone(TimeZone.getTimeZone(TimezoneMapper.latLngToTimezoneString(photo.latitude, photo.longitude)).toZoneId()).toInstant().toString()
                                     )
                                 }
                                 // Remove last line break
